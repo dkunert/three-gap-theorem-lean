@@ -51,7 +51,11 @@ companion paper for the full discussion of prior work.
 A companion article describing the formalization is in
 [`paper/three_gap_theorem_lean.tex`](paper/three_gap_theorem_lean.tex):
 *A Lean 4 Formalization of the Three-Gap (Steinhaus) Theorem, Uniform in the
-Rotation Number.* Build it with `latexmk -pdf three_gap_theorem_lean.tex`.
+Rotation Number.*
+
+**[Download the PDF](https://github.com/dkunert/three-gap-theorem-lean/releases/latest/download/three_gap_theorem_lean.pdf)**
+(built by CI from the latest tagged release), or build it yourself with
+`latexmk -pdf three_gap_theorem_lean.tex` in `paper/`.
 
 ## Building
 
