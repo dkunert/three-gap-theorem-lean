@@ -60,7 +60,7 @@
 Lean~4 formalization, machine-checked proof, interactive theorem proving,
 Mathlib, first-return map, fractional parts, gap sequences, rotation}
 
-\date{September 1, 2026}
+\date{December 7, 2026}
 
 \begin{document}
 
@@ -830,8 +830,8 @@ Berth\'e and Reutenauer~\cite{BertheReutenauer2024} revisit the theorem from
 the word-combinatorial viewpoint, focusing on the finite words that encode the
 successive gap lengths.
 
-\emph{Formalization.}  Every machine-checked treatment of the theorem we have
-been able to find states it only for irrational rotation numbers.  The
+\emph{Formalization.}  Every earlier machine-checked treatment of the theorem
+we have been able to find states it only for irrational rotation numbers.  The
 earliest is Mayero's~\cite{Mayero2000}, carried out in Coq (now Rocq) after
 van Ravenstein.  There the hypothesis is explicit in the source of the
 development itself~\cite{MayeroCoq1998}: the section containing the main
@@ -849,8 +849,14 @@ structural rather than incidental: the gap function itself carries it, so
 that the uniform statement cannot be phrased there at all.  In the
 second~\cite{LeanGenius2026} the gap definitions are hypothesis-free, but all
 three main theorems still assume that~$a$ is irrational; the file also
-records that its build verification was still pending.  Neither proves a
-counterpart of the sum relation \code{three\_gap\_lengths\_eq}.  As of
+records that its build verification was still pending.  The second
+development also proves a counterpart of the sum relation: its
+\code{three\_gap\_additive} shows, for irrational~$a$, that whenever exactly
+three gap lengths occur, one of them is the sum of the other two; the first
+states no sum identity.  Our \code{three\_gap\_lengths\_eq} differs from it in
+two respects: it holds for every real~$a$, and it names the three lengths,
+$\etap$, $\etam$ and $\etap+\etam$, where \code{three\_gap\_additive} asserts
+only the additive relation among them.  As of
 $4$~August~$2026$ the theorem is absent from Mathlib---whose \code{Steinhaus}
 lemmas concern the Banach--Steinhaus theorem and the measure-theoretic
 Steinhaus theorem, not this one---and the Archive of Formal Proofs contains
@@ -860,6 +866,16 @@ further.  We therefore know of no earlier machine-checked statement of the
 theorem for an arbitrary real rotation number.  Its place in the landscape is
 narrow and concrete: a machine-checked rendering of the first-return proof,
 made uniform.
+
+\emph{A later formalization.}  After the present development was released, the
+theorem was added to the Tau~Ceti library~\cite{TauCeti2026}, a Lean~4 library
+downstream of Mathlib, on $27$~November~$2026$.  There, too, it is stated and
+proved for every real rotation number, with no case split between the rational
+and the irrational case: every gap is $\etap$, $\etam$ or $\etap+\etam$.  The
+Tau~Ceti module names the present formalization as the source of the shape of
+its definitions (the orbit through \code{Int.fract}, the multiset of gaps, and
+the two lengths $\etap$ and~$\etam$).  It has since been extended to the
+multiplicities of the three lengths, which we do not formalize.
 
 % =====================================================================
 \section{Discussion}\label{sec:discussion}
@@ -947,8 +963,8 @@ preprint, arXiv:\href{https://arxiv.org/abs/2308.11999}{2308.11999}, 2023.
 Dirk Kunert,
 ``Period Length Formulas for Rational Cut-and-Project Strip Projections:
 Multiset and Set Cases,'' with Lean~4 formalization,
-\emph{Repository cut-and-project}, version \texttt{v1.7}, 2026.\newline
-Available at: \url{https://github.com/dkunert/cut-and-project/tree/v1.7}.
+\emph{Repository cut-and-project}, version \texttt{v1.8}, 2026.\newline
+Available at: \url{https://github.com/dkunert/cut-and-project/tree/v1.8}.
 
 \bibitem{KunertMathlib2026}
 Dirk Kunert,
@@ -963,9 +979,9 @@ Available at:
 Dirk Kunert,
 ``A Lean~4 Formalization of the Three-Gap (Steinhaus) Theorem, Uniform in the
 Rotation Number,''
-\emph{Repository three-gap-theorem-lean}, version \texttt{v1.2}, 2026.\newline
+\emph{Repository three-gap-theorem-lean}, version \texttt{v1.3}, 2026.\newline
 Available at:
-\url{https://github.com/dkunert/three-gap-theorem-lean/tree/v1.2}.
+\url{https://github.com/dkunert/three-gap-theorem-lean/tree/v1.3}.
 
 \bibitem{LeanGenius2026}
 Robert Walters and contributors,
@@ -1062,6 +1078,14 @@ Stanis{\l}aw \'{S}wierczkowski,
 \emph{Fundamenta Mathematicae}, vol.~46, pp.~187--189, 1959.
 \textsc{doi}: \href{https://doi.org/10.4064/fm-46-2-187-189}%
 {10.4064/fm-46-2-187-189}.
+
+\bibitem{TauCeti2026}
+The Tau~Ceti contributors,
+``feat: the three-gap theorem,''
+pull request \#46921, \emph{TauCetiProject/TauCeti}, merged 27~November
+2026.\newline
+Available at:
+\url{https://github.com/TauCetiProject/TauCeti/pull/46921}.
 
 \bibitem{vanRavenstein1988}
 Tony van Ravenstein,
