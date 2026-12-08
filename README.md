@@ -79,6 +79,9 @@ To inspect the trust base yourself, add to the end of `ThreeGap.lean`:
 #print axioms ThreeGap.three_gap_card_le_three
 -- 'ThreeGap.three_gap_card_le_three' depends on axioms:
 --   [propext, Classical.choice, Quot.sound]
+#print axioms ThreeGap.three_gap_lengths_eq
+-- 'ThreeGap.three_gap_lengths_eq' depends on axioms:
+--   [propext, Classical.choice, Quot.sound]
 ```
 
 and there is no `sorry` in the file:

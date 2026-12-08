@@ -60,7 +60,7 @@
 Lean~4 formalization, machine-checked proof, interactive theorem proving,
 Mathlib, first-return map, fractional parts, gap sequences, rotation}
 
-\date{December 7, 2026}
+\date{December 8, 2026}
 
 \begin{document}
 
@@ -783,7 +783,8 @@ What must one trust to accept Theorem~\ref{thm:main}?  Running
 \[
   \code{[propext, Classical.choice, Quot.sound]} ,
 \]
-the three axioms on which Mathlib itself is built.  Nothing specific to this
+the three axioms on which Mathlib itself is built; the command reports the
+same list for \code{three\_gap\_lengths\_eq}.  Nothing specific to this
 development is postulated: there is no \code{sorry} and no project-local
 \code{axiom}.  Beyond these three axioms, the trusted base is the Lean~4 kernel
 that checks the proof term and the small amount of Mathlib API the module
