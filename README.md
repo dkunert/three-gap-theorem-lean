@@ -5,7 +5,7 @@ A self-contained, machine-checked formalization of the **three-gap theorem**
 [Lean 4](https://leanprover.github.io/) on top of
 [Mathlib](https://github.com/leanprover-community/mathlib4).
 
-> **Theorem.** For every real number `a` and every `N ∈ ℕ`, the points
+> **Theorem.** For every real number `a` and every integer `N ≥ 1`, the points
 > `{ i·a mod 1 : 0 ≤ i < N }` partition the half-open interval `[0,1)` into gaps
 > taking **at most three distinct lengths**; and when exactly three lengths
 > occur, the largest is the sum of the other two.
@@ -23,8 +23,8 @@ axioms `propext`, `Classical.choice`, `Quot.sound` that underlie Mathlib itself.
 ## What is distinctive
 
 * **Uniform in the rotation number.** The same proof covers rational *and*
-  irrational `a`, with no case split. Every prior formalization we found is
-  restricted to irrational `a`: Mayero's Coq development after
+  irrational `a`, with no case split. Every prior formalization we found
+  excludes rational `a` by hypothesis: Mayero's Coq development after
   van Ravenstein, and two independent Lean 4 developments of 2026, one of them
   proposed to
   [Mathlib as PR #40037](https://github.com/leanprover-community/mathlib4/pull/40037)

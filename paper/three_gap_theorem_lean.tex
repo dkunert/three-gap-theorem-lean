@@ -66,7 +66,7 @@ Mathlib, first-return map, fractional parts, gap sequences, rotation}
 
 \begin{abstract}
 We present a Lean~4 / Mathlib formalization of the three-gap (Steinhaus)
-theorem: for every real number~$a$ and every $N\in\N$, the point set
+theorem: for every real number~$a$ and every integer $N\ge1$, the point set
 $\{ia \bmod 1 : 0 \le i < N\}$ partitions the half-open interval $[0,1)$ into
 gaps taking at most three distinct lengths, and when there are exactly three
 the largest is the sum of the other two.  The formalization follows the
@@ -77,15 +77,18 @@ HOL~Light, HOL4, Mizar and the Lean Zulip archive, we have found no earlier
 machine-checked formalization of the theorem valid for an arbitrary
 \emph{real} rotation number: the prior formal proofs we found---Mayero's Coq
 development after van Ravenstein, and two independent Lean~4 developments of
-2026, one of them proposed to Mathlib but closed unmerged---all carry an
-irrationality hypothesis, and the theorem remains absent from Mathlib at the
-time of writing.  The geometric crux, that the longest gap contains no orbit
-point, is discharged in the corner case by interval arguments together with a
-self-contained return-index/period argument for the critical midpoint: were
-the midpoint an orbit point, the two
-indices realizing it would differ by a period strictly greater than the
-positive return index and strictly less than the sum of the two return indices,
-contradicting their minimality.  This removes the irrationality
+2026, one of them proposed to Mathlib but closed unmerged---all exclude
+rational rotation numbers by hypothesis, and the theorem remains absent from
+Mathlib at the time of writing.  The geometric crux, that the longest gap
+contains no orbit point, is discharged in the corner case by interval
+arguments together with a self-contained return-index/period argument for the
+point that splits this gap into the two return lengths.  Were it an orbit point with an index at least
+that of the left endpoint of the gap, minimality of the positive return index
+would force that index out of range; a smaller index would differ from the
+out-of-range index that does realize the point by a period of the rotation
+strictly greater than the positive return index and strictly less than the sum
+of the two return indices, which the minimality of the two returns and of
+their indices excludes.  This removes the irrationality
 hypothesis of the van Ravenstein--Mayero line.  Both the distinct-count bound
 \code{three\_gap\_card\_le\_three} and the three-values identification
 \code{three\_gap\_lengths\_eq} (which yields the sum relation) are proved with
@@ -157,21 +160,28 @@ the same proof covers rational and irrational rotation numbers, with no case
 split.  This is not automatic for the first-return route.  Van Ravenstein's
 proof assumes $a$ irrational, so that distinct indices always give distinct
 points; the rational case, where the orbit is periodic and indices collide,
-is set aside.  The prior formalizations we found all inherit such an
-irrationality hypothesis, and in each of them it is load-bearing rather than
-decorative.  In Mayero's Coq development~\cite{Mayero2000,MayeroCoq1998},
-which follows van Ravenstein, the section containing the main theorem opens
-with the hypothesis $\alpha p \ne n$ for all integers $n,p$, and that
-hypothesis is threaded through the development some seventy-six times.  In the
+is set aside.  The prior formalizations we found all exclude rational
+rotation numbers by hypothesis, and in each of them the hypothesis is
+load-bearing rather than decorative.  Mayero's article~\cite{Mayero2000},
+which follows van Ravenstein, gives the proof for irrational~$\alpha$.  In the
+archived source of her Coq development~\cite{MayeroCoq1998}, the section
+containing the main theorem opens with the hypothesis $\alpha p \ne n$ for
+all integers $n,p$, which is threaded through the development seventy-six
+times; as written, it is stronger than irrationality, because it also
+quantifies over $p=n=0$ (Section~\ref{sec:related}).  In the
 Lean~4 pull request proposed to Mathlib but closed
-unmerged~\cite{SaarShai2026} it sits already in the \emph{definition} of the
-gap function, so that the uniform statement cannot even be phrased there.  We close
-the corner case for all~$a$ at once.  The collision of two indices on the same
-orbit point is exactly a \emph{period} of the rotation, and we show that in the
-corner such a period would lie strictly between the positive return index and
-the sum of the two return indices, contradicting their minimality.  For irrational~$a$ no nonzero period exists and
-the argument specializes to the classical situation; for rational~$a$ it
-supplies precisely the step that the van Ravenstein--Mayero line omits.
+unmerged~\cite{SaarShai2026} the irrationality hypothesis sits already in the
+\emph{definition} of the gap function, so that the uniform statement cannot even be phrased there.  We close
+the corner case for all~$a$ at once.  Suppose the point that splits the long
+gap were an orbit point, of index~$w$, and let $j$ be the index of the left
+endpoint of the gap.  For $w\ge j$, minimality of the positive return index
+gives a contradiction.  For $w<j$, two different indices realize the same
+point; their difference is a \emph{period} of the rotation, and we show that
+it would lie strictly between the positive return index and the sum of the two
+return indices, contradicting the minimality of one of them.  For
+irrational~$a$ no nonzero period exists and only the first case arises, which
+is the classical situation; for rational~$a$ the second case supplies precisely
+the step that the van Ravenstein--Mayero line omits.
 
 \subsection*{What we do and do not claim}
 We make a deliberately narrow claim, and we state it as what it is: a search
@@ -180,8 +190,8 @@ and the mathlib4 pull requests, the Archive of Formal Proofs, the Coq/Rocq
 contribution archive, Metamath, HOL~Light, HOL4, Mizar and the Lean Zulip
 archive (all as of $4$~August~$2026$), we have found no earlier
 machine-checked formalization of the three-gap theorem valid for an arbitrary
-\emph{real} rotation number, that is, without an irrationality hypothesis
-on~$a$ or an equivalent restriction.\footnote{The qualification
+\emph{real} rotation number, that is, with no restriction
+on~$a$.\footnote{The qualification
 ``real'' is deliberate.  A machine-checked three-gap statement without an
 irrationality hypothesis does exist, but only as a decidable instance on a
 fixed finite cyclic group: a Lean file in an unrelated music-theory
@@ -192,7 +202,7 @@ the file containing it was committed on $27$~June~$2026$, after the first
 commit of the present development ($24$~June~$2026$).  We note that the
 repository itself was created two days before ours, so that a comparison of
 repository dates alone would be misleading.}  Every earlier formalization we
-found carries such a hypothesis.  We do \emph{not} claim priority for the
+found excludes rational rotation numbers by hypothesis.  We do \emph{not} claim priority for the
 formalization as such: the Mathlib pull request~\cite{SaarShai2026} precedes
 this development by four weeks.  We do \emph{not}
 claim a new proof of the theorem itself; elementary proofs valid for
@@ -459,7 +469,8 @@ In the corner case, $\code{gapAt a N i}=\etap+\etam$.
 \end{proposition}
 
 Equivalently, $v'=v+\etap+\etam$: the long gap from $v$ skips over the missing
-midpoint $v+\etap$ and lands on $v'$.  The proof has a prior \emph{discriminant}
+\emph{splitting point} $v+\etap$, which would divide it into pieces of lengths
+$\etap$ and~$\etam$, and lands on $v'$.  The proof has a prior \emph{discriminant}
 step and the genuinely hard \emph{empty-gap lower bound}; the matching upper
 bound is then a short closing step that depends on the lower bound, not an
 independent ingredient.
@@ -541,11 +552,11 @@ In the corner case, no orbit point of $\orb(a,N)$ lies in $(v,\,v+\etap)$
 (call this L1) or in $(v+\etap,\,q)$ (call this L3).
 \end{lemma}
 
-After L1 and L3, the only way the lower bound could fail is if the midpoint
-$v+\etap$ itself were an orbit point.  Ruling this out is the last and deepest
+After L1 and L3, the only way the lower bound could fail is if the splitting
+point $v+\etap$ itself were an orbit point.  Ruling this out is the last and deepest
 step.
 
-\subsection{The empty midpoint, without induction}
+\subsection{The missing splitting point, without induction}
 
 \begin{theorem}[L2, \code{corner\_gap} lower bound]\label{thm:L2}
 In the corner case, $v+\etap\notin\orb(a,N)$.
@@ -671,8 +682,8 @@ exactly three lengths, the largest the sum of the other two
 \end{tikzpicture}
 \caption{The orbit for $a=\tfrac37$, $N=4$ on $[0,1)$: four points (filled), with
 gap lengths $\etap=\tfrac27$, $\etam=\tfrac17$, and the corner gap
-$\etap+\etam=\tfrac37$ from $x_2$ to $x_3$.  The corner skips the missing midpoint
-$v+\etap=\tfrac57$ (open circle), which first appears only at index
+$\etap+\etam=\tfrac37$ from $x_2$ to $x_3$.  The corner skips the missing
+splitting point $v+\etap=\tfrac57$ (open circle), which first appears only at index
 $j+\mpl=4=N$, off the end.}
 \label{fig:example}
 \end{figure}
@@ -681,7 +692,7 @@ The gap $x_3-x_2=\tfrac37$ is the corner.  Here $v=x_2=\tfrac37$ has
 $j=\code{canMul}\,v=1$ and $v'=x_3=\tfrac67$ has $j'=2$; both index conditions
 fail, $j+\mpl=4\ge N$ and $j'+\mmi=4\ge N$.  The discriminant holds,
 $j=1<\mmi=2$, and indeed $v'=v+\etap+\etam=\tfrac37+\tfrac27+\tfrac17=\tfrac67$,
-realized at index $j+\mpl-\mmi=2$.  The missing midpoint is
+realized at index $j+\mpl-\mmi=2$.  The missing splitting point is
 $v+\etap=\tfrac57$, and $\tfrac57\notin\orb(a,4)$ (Theorem~\ref{thm:L2}): it
 first appears at index $j+\mpl=4=N$, off the end.  The period argument is
 visible numerically---the minimal period of the rotation here is $7$, while
@@ -714,7 +725,7 @@ corner: the discriminant
 \code{corner\_canMul\_lt\_mMinus}, the $M$-circle infrastructure
 (\code{orbit\_mono}, \code{etaPos\_eq\_extend}, \code{etaNeg\_eq\_extend}), the
 empty-gap lemmas \code{corner\_noPoint\_lo} and \code{corner\_noPoint\_hi}, the
-midpoint argument inside \code{corner\_gap}, and finally
+splitting-point argument inside \code{corner\_gap}, and finally
 \code{neighbour\_gap\_in\_returns}, \code{gaps\_subset\_returns}, and
 \code{three\_gap\_card\_le\_three}.
 
@@ -726,9 +737,10 @@ as honest reals in $[0,1)$ lets every difference, order comparison, and interval
 membership be a statement about real numbers, handled by \code{linarith},
 \code{Int.fract\_eq\_self}, and friends, without transporting across a quotient.
 \item \emph{Uniform in $a$.}  The entire development is stated for an arbitrary
-$a:\R$; rationality is never assumed and never needed.  The corner step that
-would otherwise require it (Theorem~\ref{thm:L2}, Remark~\ref{rmk:uniform}) is
-absorbed by the period argument.  This is the single most important difference
+$a:\R$; neither rationality nor irrationality of~$a$ is ever assumed.  The
+corner step that would otherwise require irrationality
+(Theorem~\ref{thm:L2}, Remark~\ref{rmk:uniform}) is absorbed by the period
+argument.  This is the single most important difference
 from the van Ravenstein--Mayero route.
 \item \emph{\code{noncomputable}.}  Order and equality on $\R$ are noncomputable
 in Lean, so \code{orbit}, \code{sortedVal}, \code{canMul}, the returns, etc.\ are
@@ -786,10 +798,17 @@ What must one trust to accept Theorem~\ref{thm:main}?  Running
 the three axioms on which Mathlib itself is built; the command reports the
 same list for \code{three\_gap\_lengths\_eq}.  Nothing specific to this
 development is postulated: there is no \code{sorry} and no project-local
-\code{axiom}.  Beyond these three axioms, the trusted base is the Lean~4 kernel
-that checks the proof term and the small amount of Mathlib API the module
-invokes (finite sets, \code{Int.fract}, order embeddings of finite sets,
-\code{linarith}/\code{omega} producing checkable certificates).  In particular,
+\code{axiom}.  Beyond these three axioms, the trusted base is the Lean~4
+kernel.  It checks the proof term of every declaration of the module,
+including the parts produced by tactics such as \code{linarith} and
+\code{omega}; the proofs of the Mathlib lemmas the module uses are checked in
+the same way when Mathlib is built.  To read the two theorems as the geometric
+statements, one must also inspect the definitions they are stated with:
+\code{gaps} and, for \code{three\_gap\_lengths\_eq}, \code{etaPos} and
+\code{etaNeg}, together with the definitions these unfold to, among them
+\code{orbit}, \code{orbitCard} and \code{sortedVal}
+(Section~\ref{sec:setup}), and the Mathlib notions they use, such as
+\code{Int.fract} and the order embedding of a finite set.  In particular,
 correctness does not depend on the informal exposition of this paper: a reader
 who distrusts the prose can recompile the module and inspect the axiom list.
 
@@ -832,17 +851,25 @@ the word-combinatorial viewpoint, focusing on the finite words that encode the
 successive gap lengths.
 
 \emph{Formalization.}  Every earlier machine-checked treatment of the theorem
-we have been able to find states it only for irrational rotation numbers.  The
-earliest is Mayero's~\cite{Mayero2000}, carried out in Coq (now Rocq) after
-van Ravenstein.  There the hypothesis is explicit in the source of the
-development itself~\cite{MayeroCoq1998}: the section containing the main
-theorem \code{three\_gap} opens by assuming $\alpha p \ne n$ for all
-integers $n,p$, and the assumption recurs some seventy-six times across the
-four files.  Mayero is candid about the restriction, omitting the rational
-case because ``most of the intermediate results are false for alpha
-rational,'' and closing with the remark that ``in our proof it should be
-supposed that alpha is rational or not and we do not see, so far how to avoid
-this distinction.''  In 2026 two independent Lean~4 developments of the
+we have been able to find excludes rational rotation numbers by hypothesis.
+The earliest is Mayero's~\cite{Mayero2000}, carried out in Coq (now Rocq) after
+van Ravenstein; the article gives the proof for irrational~$\alpha$ and
+$N\ge2$.  In the archived source of the development~\cite{MayeroCoq1998}, the
+section containing the main theorem \code{three\_gap} assumes
+$\alpha p \ne n$ for all integers $n,p$, and $N\ge2$ for all natural
+numbers~$N$.  Both hypotheses are passed to the three lemmas from which the
+theorem is concluded, and the name of the first occurs seventy-six times, in
+four of the seven files.  As written, they are stronger than the hypotheses
+named in the article: the first also quantifies over $p=n=0$, the second over
+every natural number.  This describes the archived source as it stands; we
+draw no conclusion about other versions of the development.  Mayero is candid
+about the restriction to irrational~$\alpha$, omitting the rational case
+because ``most of the intermediate results are false for alpha rational,'' and
+closing with the remark that ``in our proof it should be supposed that alpha
+is rational or not and we do not see, so far how to avoid this distinction.''
+The rational case is not degenerate: for $N<q$ the rotation by a reduced
+fraction~$p/q$ can have three distinct gap lengths, as for $a=\tfrac37$, $N=4$
+in Figure~\ref{fig:example}.  In 2026 two independent Lean~4 developments of the
 irrational case appeared.  In the first, proposed to Mathlib as pull
 request \#40037~\cite{SaarShai2026} and closed unmerged on
 contribution-policy rather than mathematical grounds, the hypothesis is
@@ -1034,7 +1061,9 @@ Also available as arXiv:\href{https://arxiv.org/abs/cs/0609124}{cs/0609124}.
 Micaela Mayero,
 ``ThreeGap: a proof of the three gap theorem (Steinhaus conjecture),''
 Coq contribution, INRIA Rocquencourt, September~1998; archived at
-\url{https://github.com/coq-contribs/three-gap} (file \code{three\_gap.v}).
+\url{https://github.com/rocq-archive/three-gap} (formerly
+\code{coq-contribs/three-gap}; file \code{three\_gap.v}, commit
+\code{b176a7b}).
 
 \bibitem{Moura2021}
 Leonardo de Moura and Sebastian Ullrich,
