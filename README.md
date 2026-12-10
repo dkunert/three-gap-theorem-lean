@@ -116,11 +116,10 @@ conventions) are studied there:
 
 The Lean formalization, the proof strategy, and a first draft of the companion
 paper were produced by Anthropic's Claude (Claude Opus 4.8) through the
-Claude Code agent, under the author's direction and coaching. The author has
-independently verified the mathematical content and accepts full responsibility
-for the results and any errors. The correctness of the results rests not on this
-provenance but on the Lean 4 kernel: anyone can rebuild the module and inspect
-the axiom list above.
+Claude Code agent, under the author's direction and coaching. The author
+accepts full responsibility for the results and any errors. The correctness of
+the results rests not on this provenance but on the Lean 4 kernel: anyone can
+rebuild the module and inspect the axiom list above.
 
 ## License
 
