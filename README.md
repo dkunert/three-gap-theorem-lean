@@ -37,9 +37,10 @@ axioms `propext`, `Classical.choice`, `Quot.sound` that underlie Mathlib itself.
   claim for the formalization as such, since PR #40037 precedes this work by
   four weeks.
 * **First-return route.** The proof works in `[0,1)` via `Int.fract` (not
-  `AddCircle`), through the two return times `η⁺`, `η⁻`. The hard "corner"
-  case—that the longest gap is empty—is closed by a self-contained
-  return-time/period argument that removes the irrationality restriction.
+  `AddCircle`), through the two return lengths `η⁺`, `η⁻` and the
+  least indices `m⁺`, `m⁻` of the orbit points `η⁺` and `1 − η⁻`. The hard
+  "corner" case—that the longest gap is empty—is closed by a self-contained
+  return-index/period argument that needs no irrationality hypothesis.
 
 This is **not** a new mathematical proof of the theorem; the uniform statement
 is classical, and the rational case has been treated explicitly in the

@@ -12,10 +12,10 @@ rational cut-and-project period work see the README.
 ## Status
 
 **Complete and machine-checked** — `three_gap_card_le_three` (for every `a : ℝ`
-and `N : ℕ`, the `N`-point orbit `{i·a mod 1 : i < N}` partitions `[0,1)` into at
-most three distinct gap lengths) is proved with no `sorry`, no warnings, and only
-the standard axioms `propext / Classical.choice / Quot.sound`.  Uniform in `a`
-(rational and irrational alike).
+and `N : ℕ`, `gaps a N` has at most three distinct values; for `N ≥ 1` these are the
+gap lengths, wrap-around included, between the distinct points `i·a mod 1`, `i < N`)
+is proved with no `sorry`, no warnings, and only the standard axioms
+`propext / Classical.choice / Quot.sound`.  Uniform in `a` (rational and irrational alike).
 
 The development, in order:
 
@@ -551,7 +551,7 @@ theorem gap_le_etaPos (a : ℝ) {N : ℕ} (h2 : 2 ≤ orbitCard a N)
 Toward the first-return classification, recovering the index structure behind the
 orbit values.  The decisive discriminant is the index condition `j + m⁺ < N`, NOT
 the value condition `xⱼ + η⁺ ∈ orbit`: those differ (e.g. `α = 4/5, N = 4`, point
-`2/5` has `2/5 + η⁺ = 4/5 ∈ orbit` yet gap `= η⁻`, since its index is off-end).
+`2/5` has `2/5 + η⁺ = 4/5 ∈ orbit` yet gap `= η⁻`; case A is unavailable, as `j + m⁺ = 6 ≥ N`).
 -/
 
 /-- Fractional-part subtraction identity (companion of `fract_add_fract_eq`). -/
@@ -620,7 +620,7 @@ theorem sub_mem_orbit_of_index_le (a : ℝ) (N : ℕ) {j w : ℕ} (hjw : j ≤ w
 
 /-- **Difference extraction, `w < j` (dual).**  If the larger value `{w·a}` has the
     *smaller* index `w < j`, the complement `1 - ({w·a} - {j·a})` is an orbit point
-    (`{(j-w)·a}`) in the top band `(1 - η⁺, 1)`.  Via `le_one_sub_etaNeg` this gives
+    (`{(j-w)·a}`), and it is positive.  Via `le_one_sub_etaNeg` this gives
     `{w·a} - {j·a} ≥ η⁻`; used in the backward index-bridge toward Case B. -/
 theorem compl_mem_orbit_of_index_gt (a : ℝ) (N : ℕ) {j w : ℕ} (hwj : w < j) (hj : j < N)
     (hlt : Int.fract ((j : ℝ) * a) < Int.fract ((w : ℝ) * a)) :
@@ -910,8 +910,8 @@ L2 is closed WITHOUT induction (uniform in `a`, rational or irrational): if
 `v+η⁺ = {k·a}` with `k ≥ j` then `m⁺ ≤ k-j`, so `k ≥ j+m⁺ ≥ N`, impossible; if
 `k < j` then `d := j+m⁺-k` is a period (`{d·a}=0`) with `m⁺ < d < m⁺+m⁻`,
 contradicting minimality of `m⁻` (the max `1-η⁻` at index `m⁻-d`) or of `m⁺`
-(`η⁺=η⁻`, then at index `d-m⁻`).  This replaces van Ravenstein / Mayero's
-induction-on-`N` and avoids their irrational-only restriction. -/
+(`η⁺=η⁻`, then at index `d-m⁻`).  This proves L2 for every real `a` by a direct
+period argument, with no irrationality hypothesis. -/
 
 
 /-- **Backward index shift by `m⁻`.**  For `m⁻ ≤ k`, subtracting the canonical

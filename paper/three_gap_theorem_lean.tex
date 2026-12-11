@@ -60,7 +60,7 @@
 Lean~4 formalization, machine-checked proof, interactive theorem proving,
 Mathlib, first-return map, fractional parts, gap sequences, rotation}
 
-\date{December 10, 2026}
+\date{December 11, 2026}
 
 \begin{document}
 
@@ -82,14 +82,14 @@ rational rotation numbers by hypothesis, and the theorem remains absent from
 Mathlib at the time of writing.  The geometric crux, that the longest gap
 contains no orbit point, is discharged in the corner case by interval
 arguments together with a self-contained return-index/period argument for the
-point that splits this gap into the two return lengths.  Were it an orbit point with an index at least
-that of the left endpoint of the gap, minimality of the positive return index
+point that splits this gap into the two return lengths.  Were it an orbit point with an index not below
+the least index of the left endpoint of the gap, minimality of the positive return index
 would force that index out of range; a smaller index would differ from the
 out-of-range index that does realize the point by a period of the rotation
 strictly greater than the positive return index and strictly less than the sum
 of the two return indices, which the minimality of the two returns and of
 their indices excludes.  This removes the irrationality
-hypothesis of the van Ravenstein--Mayero line.  Both the distinct-count bound
+hypothesis used in Mayero's formalization.  Both the distinct-count bound
 \code{three\_gap\_card\_le\_three} and the three-values identification
 \code{three\_gap\_lengths\_eq} (which yields the sum relation) are proved with
 no \code{sorry}, depending only on
@@ -143,12 +143,14 @@ source is a single self-contained module of roughly $1{,}480$ lines.
 \subsection*{The first-return route}
 Our formalization follows the \emph{first-return} viewpoint of
 Slater~\cite{Slater1967} and van Ravenstein~\cite{vanRavenstein1988}.  Two
-distinguished orbit points govern the gap structure: the smallest positive
-point $\etap$ (the \emph{positive return}) and $\etam$, the gap from
-the largest point up to~$1$ (the \emph{negative return}).  Each point's
-right neighbour is obtained either by adding the index of~$\etap$ or by
-subtracting the index of~$\etam$, according to a purely arithmetic condition on
-indices; this yields gaps of length $\etap$ or $\etam$ directly.  The whole
+quantities govern the gap structure of an orbit with at least two points: its
+smallest positive point $\etap$ (the \emph{positive return}) and the distance
+$\etam$ from its largest point up to~$1$ (the \emph{negative return}).  Let
+$\mpl$ and $\mmi$ be the least indices realizing the points $\etap$ and
+$1-\etam$.  A purely arithmetic condition on indices settles the gap between
+two neighbouring points in two cases: it has length $\etap$ if adding $\mpl$
+to the least index of its left endpoint gives an index below~$N$, and length
+$\etam$ if adding $\mmi$ to the least index of its right endpoint does.  The whole
 difficulty is concentrated in the \emph{corner} case, where both index
 conditions fail: here the gap equals $\etap+\etam$, and one must show that the
 long gap of length $\etap+\etam$ is \emph{empty}, i.e.\ contains no orbit point
@@ -157,31 +159,33 @@ in its interior.  This emptiness is the geometric heart of the theorem.
 \subsection*{Uniformity and prior formalization}
 A noteworthy feature of the formalization is that it is \emph{uniform in~$a$}:
 the same proof covers rational and irrational rotation numbers, with no case
-split.  This is not automatic for the first-return route.  Van Ravenstein's
-proof assumes $a$ irrational, so that distinct indices always give distinct
-points; the rational case, where the orbit is periodic and indices collide,
-is set aside.  The prior formalizations we found all exclude rational
-rotation numbers by hypothesis, and in each of them the hypothesis is
+split.  This is not automatic for the first-return route.  Van Ravenstein
+formulates the result for irrational~$a$ and remarks that his results also
+hold for $a=p/q$ in lowest terms when $N<q$; a statement for every real~$a$
+and every~$N$ must also cover $N>q$, where indices collide.  The prior
+formalizations we found all exclude rational rotation numbers by hypothesis, and in each of them the hypothesis is
 load-bearing rather than decorative.  Mayero's article~\cite{Mayero2000},
 which follows van Ravenstein, gives the proof for irrational~$\alpha$.  In the
 archived source of her Coq development~\cite{MayeroCoq1998}, the section
 containing the main theorem opens with the hypothesis $\alpha p \ne n$ for
-all integers $n,p$, which is threaded through the development seventy-six
-times; as written, it is stronger than irrationality, because it also
+all integers $n,p$, whose name occurs seventy-six times in the development;
+as written, it is stronger than irrationality, because it also
 quantifies over $p=n=0$ (Section~\ref{sec:related}).  In the
 Lean~4 pull request proposed to Mathlib but closed
 unmerged~\cite{SaarShai2026} the irrationality hypothesis sits already in the
 \emph{definition} of the gap function, so that the uniform statement cannot even be phrased there.  We close
 the corner case for all~$a$ at once.  Suppose the point that splits the long
-gap were an orbit point, of index~$w$, and let $j$ be the index of the left
-endpoint of the gap.  For $w\ge j$, minimality of the positive return index
+gap were an orbit point, of index~$w$, and let $j$ be the least index of the
+left endpoint of the gap.  For $w\ge j$, minimality of the positive return index
 gives a contradiction.  For $w<j$, two different indices realize the same
 point; their difference is a \emph{period} of the rotation, and we show that
 it would lie strictly between the positive return index and the sum of the two
 return indices, contradicting the minimality of one of them.  For
-irrational~$a$ no nonzero period exists and only the first case arises, which
-is the classical situation; for rational~$a$ the second case supplies precisely
-the step that the van Ravenstein--Mayero line omits.
+irrational~$a$ distinct indices give distinct points, and the supposition
+fails at once in both cases, because the splitting point is realized by an
+index that is out of range.  Rational rotations have nonzero periods; the
+second case shows that none of them lies in the range which the collision
+would require.
 
 \subsection*{What we do and do not claim}
 We make a deliberately narrow claim, and we state it as what it is: a search
@@ -367,7 +371,7 @@ points around the circle.
 For $p\in\orb(a,N)$, the \emph{canonical multiplier} $\code{canMul a N p}$ is the
 least index $\ell<N$ with $\fract{\ell\,a}=p$ (the minimum of the nonempty
 \emph{fibre} $\{\ell<N : \fract{\ell a}=p\}$).  The \emph{return indices} are the
-canonical multipliers of the two returns:
+canonical multipliers of the orbit points $\etap$ and $1-\etam$:
 \[
   \mpl = \code{mPlus a N} = \code{canMul a N}\,\etap,
   \qquad
@@ -377,9 +381,9 @@ canonical multipliers of the two returns:
 
 Thus $\fract{\mpl a}=\etap$ and $\fract{\mmi a}=1-\etam=\max\orb(a,N)$, with
 $0<\mpl<N$ and $\mmi<N$ (\code{mPlus\_lt}, \code{mMinus\_lt},
-\code{mPlus\_pos}).  Adding a return index rotates a point by the corresponding
-return, as recorded by the fractional-part identity $\fract{\fract{x}+\fract{y}}
-=\fract{x+y}$
+\code{mPlus\_pos}).  Adding $\mpl$ shifts an orbit value by $+\etap$
+modulo one, adding $\mmi$ by $-\etam$, as recorded by the
+fractional-part identity $\fract{\fract{x}+\fract{y}}=\fract{x+y}$
 (\code{fract\_add\_fract\_eq})\footnote{Since the merge of mathlib4 pull
 request~\#42080~\cite{KunertMathlib2026} ($31$~August~$2026$) this identity
 and its subtraction companion \code{fract\_sub\_fract\_eq} are available in
@@ -528,8 +532,9 @@ $\code{etaPos a M}=\etap$ and $\code{etaNeg a M}=\etam$.
 No new index $w\in[N,M)$ can produce a point $s=\fract{w a}$ in $(0,\etap)$:
 subtracting each return index in turn puts two \emph{old} orbit points around
 $s$---the index $w-\mmi<\mpl\le N$ realizes $s+\etam$, so minimality gives
-$\etap\le s+\etam$, and the index $w-\mpl<\mmi\le N$ realizes $1-(\etap-s)$ in
-the top band, so $\etam\le\etap-s$.  Together these squeeze $s+\etam=\etap$
+$\etap\le s+\etam$, and the index $w-\mpl<\mmi\le N$ realizes $1-(\etap-s)$,
+which as an old orbit point is at most $1-\etam$, so $\etam\le\etap-s$.
+Together these squeeze $s+\etam=\etap$
 exactly; but then $w-\mmi$ realizes $\etap$, so by canonicity $\mpl\le w-\mmi$,
 i.e.\ $w\ge\mpl+\mmi=M$, contrary to $w<M$ (\code{no\_new\_below\_etaPos}).
 The top band $(1-\etam,1)$ is excluded by the mirror argument
@@ -572,8 +577,8 @@ have $\mpl\le w-j$, i.e.\ $w\ge j+\mpl\ge N$---contradicting $w<N$.  (This is
 exactly where the corner condition $j+\mpl\ge N$ is used.)
 
 \emph{Case $w<j$.}  Now $\fract{w a}=v+\etap=\fract{(j+\mpl)a}$ with
-$w\ne j+\mpl$, so their difference is an integer multiple of~$a$ with vanishing
-fractional part:
+$w\ne j+\mpl$, so the difference~$d$ of the two indices, multiplied by~$a$, has
+vanishing fractional part:
 \[
   d := j+\mpl-w, \qquad \fract{d\,a}=0, \qquad \mpl<d<\mpl+\mmi .
 \]
@@ -583,7 +588,7 @@ strictly between $\mpl$ and $\mpl+\mmi$.  We derive a contradiction from the
 minimality of $\mmi$ or of $\mpl$.
 
 Since $d>\mpl$, the index $d-\mpl\in(0,\mmi)$ has
-$\fract{(d-\mpl)a}=\fract{-\etap}=1-\etap$, an orbit point in the top band; by
+$\fract{(d-\mpl)a}=\fract{-\etap}=1-\etap$, an orbit point; by
 Lemma~\ref{lem:return-min}, $1-\etap\le 1-\etam$, hence $\etam\le\etap$.  Now
 compare $d$ with $\mmi$ (note $d\ne\mmi$, as $\fract{\mmi a}=1-\etam\ne0$):
 \begin{itemize}
@@ -601,12 +606,12 @@ Either way the case $w<j$ is impossible, and $v+\etap\notin\orb(a,N)$.
 
 \begin{remark}[Why this is uniform in $a$]\label{rmk:uniform}
 For irrational $a$ no nonzero period exists: $\fract{d a}=0$ with $d\ge1$ would
-force $a=(\text{integer})/d\in\Q$.  So the case $w<j$ is vacuous, and L2 reduces
-to the elementary case~$w\ge j$---this is the situation treated by van
-Ravenstein and formalized by Mayero.  For rational $a$ the period is genuine,
-and the bound $\mpl<d<\mpl+\mmi$ is precisely what rules it out: the argument
-shows that no period of the rotation lies in the open window $(\mpl,\mpl+\mmi)$,
-which is exactly what the collision would require.  The single argument above
+force $a=(\text{integer})/d\in\Q$.  Distinct indices then give distinct points,
+so the supposition $v+\etap=\fract{w\,a}$ fails at once, in both cases,
+because $w<N\le j+\mpl$.  For rational $a$ periods exist.  The case $w\ge j$
+is closed by the minimality of~$\mpl$; in the case $w<j$ the supposition would yield a
+nonzero period~$d$ with $\mpl<d<\mpl+\mmi$, and the argument shows that no
+period of the rotation lies in this open window.  The single argument above
 covers both regimes, which is what lets the Lean proof avoid any
 rational/irrational case split; and it proceeds without induction---no descent
 along continued fractions is needed, which is what the title of this
@@ -646,7 +651,7 @@ $i=0,1,2,3$ are $0,\tfrac37,\tfrac67,\tfrac27$, which sorted read
 \]
 with index sequence $(0,3,1,2)$.  The smallest positive point is
 $\etap=\tfrac27$, realized first at index $\mpl=3$; the largest is
-$x_3=\tfrac67$, so $\etam=1-\tfrac67=\tfrac17$, realized at index $\mmi=2$.  The
+$x_3=\tfrac67$, first attained at index $\mmi=2$, so $\etam=1-\tfrac67=\tfrac17$.  The
 four gaps (three internal plus the wrap-around) are
 \[
   \tfrac27,\ \tfrac17,\ \tfrac37,\ \tfrac17,
@@ -738,10 +743,9 @@ membership be a statement about real numbers, handled by \code{linarith},
 \code{Int.fract\_eq\_self}, and friends, without transporting across a quotient.
 \item \emph{Uniform in $a$.}  The entire development is stated for an arbitrary
 $a:\R$; neither rationality nor irrationality of~$a$ is ever assumed.  The
-corner step that would otherwise require irrationality
-(Theorem~\ref{thm:L2}, Remark~\ref{rmk:uniform}) is absorbed by the period
-argument.  This is the single most important difference
-from the van Ravenstein--Mayero route.
+corner step (Theorem~\ref{thm:L2}, Remark~\ref{rmk:uniform}) is closed by the
+period argument for every real~$a$.  This is where the development differs
+from the formalizations that assume irrationality.
 \item \emph{\code{noncomputable}.}  Order and equality on $\R$ are noncomputable
 in Lean, so \code{orbit}, \code{sortedVal}, \code{canMul}, the returns, etc.\ are
 all \code{noncomputable}.  This is irrelevant to proving and keeps definitions
@@ -799,8 +803,8 @@ the three axioms on which Mathlib itself is built; the command reports the
 same list for \code{three\_gap\_lengths\_eq}.  Nothing specific to this
 development is postulated: there is no \code{sorry} and no project-local
 \code{axiom}.  Beyond these three axioms, the trusted base is the Lean~4
-kernel.  It checks the proof term of every declaration of the module,
-including the parts produced by tactics such as \code{linarith} and
+kernel.  It type-checks every definition of the module and the proof of every
+theorem, including the parts produced by tactics such as \code{linarith} and
 \code{omega}; the proofs of the Mathlib lemmas the module uses are checked in
 the same way when Mathlib is built.  To read the two theorems as the geometric
 statements, one must also inspect the definitions they are stated with:
@@ -834,12 +838,14 @@ first-return route.
 
 \emph{The first-return route.}  Slater~\cite{Slater1967} studied the gaps and
 steps of $n\theta\bmod1$ directly, and van Ravenstein~\cite{vanRavenstein1988}
-organized the proof around the two return times and the continued-fraction
-expansion of $\theta$, assuming $\theta$ irrational.  Our formalization follows
-this route, and the corner argument of Section~\ref{sec:corner} is exactly the
-step at which we depart from it: where van Ravenstein invokes irrationality to
-exclude index collisions, we exclude them by the period/minimality bound, which
-holds for all~$a$.
+derived the successor rule from the indices of the origin's predecessor and
+successor and related these indices to the continued-fraction expansion of the
+rotation number.  He formulates the result for irrational rotation numbers
+and notes that his results also hold for $p/q$ in lowest terms when $N<q$.
+Our formalization follows this route for the set of distinct orbit points and
+every~$N$, including $N>q$, where different indices give the same point.  In
+the corner case, Section~\ref{sec:corner} uses return-index minimality and a
+period bound to exclude an in-range index for the splitting point.
 
 \emph{Dynamical and geometric proofs.}  Marklof and
 Str\"ombergsson~\cite{MarklofStrombergsson2017} derive the theorem from the
@@ -858,14 +864,16 @@ $N\ge2$.  In the archived source of the development~\cite{MayeroCoq1998}, the
 section containing the main theorem \code{three\_gap} assumes
 $\alpha p \ne n$ for all integers $n,p$, and $N\ge2$ for all natural
 numbers~$N$.  Both hypotheses are passed to the three lemmas from which the
-theorem is concluded, and the name of the first occurs seventy-six times, in
-four of the seven files.  As written, they are stronger than the hypotheses
+theorem is concluded, and the name of the first occurs seventy-six times, its four
+declarations included, in four of the seven Coq source files.  As written, they are
+stronger than the hypotheses
 named in the article: the first also quantifies over $p=n=0$, the second over
 every natural number.  This describes the archived source as it stands; we
 draw no conclusion about other versions of the development.  Mayero is candid
 about the restriction to irrational~$\alpha$, omitting the rational case
-because ``most of the intermediate results are false for alpha rational,'' and
-closing with the remark that ``in our proof it should be supposed that alpha
+because ``most of the intermediate results are false for $\alpha$ rational.''  In
+her closing discussion of a possible intuitionistic proof she remarks that
+``in our proof it should be supposed that $\alpha$
 is rational or not and we do not see, so far how to avoid this distinction.''
 The rational case is not degenerate: for $N<q$ the rotation by a reduced
 fraction~$p/q$ can have three distinct gap lengths, as for $a=\tfrac37$, $N=4$
@@ -876,8 +884,10 @@ contribution-policy rather than mathematical grounds, the hypothesis is
 structural rather than incidental: the gap function itself carries it, so
 that the uniform statement cannot be phrased there at all.  In the
 second~\cite{LeanGenius2026} the gap definitions are hypothesis-free, but all
-three main theorems still assume that~$a$ is irrational; the file also
-records that its build verification was still pending.  The second
+three main theorems still assume that~$a$ is irrational; according to
+the file, the proof-search tool it credits reports a clean build in its
+sandbox, under Lean~4.28.0, while the build under the repository's pinned
+Lean~4.26.0 is recorded as still pending.  The second
 development also proves a counterpart of the sum relation: its
 \code{three\_gap\_additive} shows, for irrational~$a$, that whenever exactly
 three gap lengths occur, one of them is the sum of the other two; the first
@@ -1022,7 +1032,8 @@ Available at:
 Robert Walters and contributors,
 ``\code{Erdos998ThreeGapOQ04.lean},'' in
 \emph{Repository lean-genius}, June~2026.\newline
-Available at: \url{https://github.com/rjwalters/lean-genius}.
+Available at: \url{https://github.com/rjwalters/lean-genius} (file state of
+commit \code{cdf4f0f}).
 
 \bibitem{Liang1979}
 Frank M.\ Liang,
