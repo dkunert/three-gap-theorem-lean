@@ -98,7 +98,7 @@ hypothesis used in Mayero's formalization.  Both the distinct-count bound
 \code{three\_gap\_lengths\_eq} (which yields the sum relation) are proved with
 no \code{sorry}, depending only on
 the axioms \code{propext}, \code{Classical.choice}, \code{Quot.sound}; the
-development is about $1{,}480$ lines.  We do \emph{not} claim a new proof
+development is about $1{,}490$ lines.  We do \emph{not} claim a new proof
 of the theorem: the uniform statement is classical, and the rational case has
 been treated explicitly in the literature.  Our contribution is the
 machine-checked formalization together with the formalization-friendly corner
@@ -150,7 +150,7 @@ Both theorems are proved in Lean with no \code{sorry}, and a kernel
 check reports that they depend only on the three foundational axioms
 \code{propext}, \code{Classical.choice}, and \code{Quot.sound} that underlie
 Mathlib itself---nothing specific to this development is assumed.  The complete
-source is a single self-contained module of roughly $1{,}480$ lines.
+source is a single self-contained module of roughly $1{,}490$ lines.
 
 \subsection*{The first-return route}
 Our formalization follows the \emph{first-return} viewpoint of
@@ -728,7 +728,7 @@ collision that case~$w<j$ would require cannot occur.
 % =====================================================================
 
 The formalization is a single self-contained module,
-\code{ThreeGap.lean}, of about $1{,}480$ lines, depending only on
+\code{ThreeGap.lean}, of about $1{,}490$ lines, depending only on
 Mathlib.  It is available in the public repository~\cite{KunertThreeGap2026}.  This section
 records its architecture, the design decisions behind it, the correspondence
 with the mathematics above, and what a reader must trust.
@@ -797,8 +797,9 @@ No point between (Lem.~\ref{lem:npb})& \code{noPointBetween}, \code{noPointBetwe
 Case A (Prop.~\ref{prop:caseA})     & \code{gap\_eq\_etaPos}                     & 736\\
 Case B (Prop.~\ref{prop:caseB})     & \code{gap\_eq\_etaNeg}                     & 853\\
 Discriminant (Lem.~\ref{lem:hP1})   & \code{corner\_canMul\_lt\_mMinus}         & 1104\\
-Returns preserved (Lem.~\ref{lem:returns-preserved}) & \code{etaPos\_eq\_extend}, & 1059,\\
-                                    & \quad\code{etaNeg\_eq\_extend}            & 1076\\
+Returns preserved (Lem.~\ref{lem:returns-preserved}) & \code{no\_new\_below\_etaPos}, & 951,\\
+                                    & \quad\code{no\_new\_above\_etaNeg},      & 996,\\
+                                    & \quad\code{etaPos\_eq\_extend}, \code{etaNeg\_eq\_extend} & 1059, 1076\\
 L1, L3 (Lem.~\ref{lem:L1L3})        & \code{corner\_noPoint\_lo}, \code{corner\_noPoint\_hi} & 1175, 1225\\
 Corner gap; L2 (Prop.~\ref{prop:corner}, Thm.~\ref{thm:L2}) & \code{corner\_gap} & 1272\\
 Classification                      & \code{neighbour\_gap\_in\_returns}        & 1428\\
@@ -991,9 +992,10 @@ author set the goal and constraints, steered the development, and reviewed the
 output, but did not contribute the formal proofs himself.  The revisions
 since version~\texttt{v1.3} were drafted by Anthropic's Claude Fable~5.2, again
 through the Claude~Code agent, and approved by the author.  The present version
-follows a review by OpenAI's GPT-6.2~Astra, which checked the exposition
+follows reviews by OpenAI's GPT-6.2~Astra, which checked the exposition
 against the Lean source and the comparison with earlier work against the cited
-sources; Claude Fable~5.2 verified its findings and drafted the corrections.
+sources, and by Google's Gemini~4~Neon; Claude Fable~5.2 verified their
+\mbox{findings} and drafted the corrections.
 The correctness of
 the main result rests not on this division of labour but on the Lean~4 kernel:
 \code{three\_gap\_card\_le\_three} is checked to contain no \code{sorry} and to
@@ -1029,8 +1031,8 @@ preprint, arXiv:\href{https://arxiv.org/abs/2308.11999}{2308.11999}, 2023.
 Dirk Kunert,
 ``Period Length Formulas for Rational Cut-and-Project Strip Projections:
 Multiset and Set Cases,'' with Lean~4 formalization,
-\emph{Repository cut-and-project}, version \texttt{v1.16}, 2026.\newline
-Available at: \url{https://github.com/dkunert/cut-and-project/tree/v1.16}.
+\emph{Repository cut-and-project}, version \texttt{v1.17}, 2026.\newline
+Available at: \url{https://github.com/dkunert/cut-and-project/tree/v1.17}.
 
 \bibitem{KunertMathlib2026}
 Dirk Kunert,
@@ -1045,9 +1047,9 @@ Available at:
 Dirk Kunert,
 ``A Lean~4 Formalization of the Three-Gap (Steinhaus) Theorem, Uniform in the
 Rotation Number,''
-\emph{Repository three-gap-theorem-lean}, version \texttt{v1.11}, 2026.\newline
+\emph{Repository three-gap-theorem-lean}, version \texttt{v1.12}, 2026.\newline
 Available at:
-\url{https://github.com/dkunert/three-gap-theorem-lean/tree/v1.11}.
+\url{https://github.com/dkunert/three-gap-theorem-lean/tree/v1.12}.
 
 \bibitem{LeanGenius2026}
 Robb Walters and contributors,

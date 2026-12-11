@@ -120,8 +120,8 @@ paper were produced by Anthropic's Claude (Claude Opus 4.8) through the
 Claude Code agent, under the author's direction and coaching. The revisions
 of the paper since version `v1.3` were drafted by Claude Fable 5.2, again
 through the Claude Code agent, and approved by the author; the present version
-follows a review by OpenAI's GPT-6.2 Astra, whose findings Claude Fable 5.2
-verified. The author accepts full responsibility for the results and any
+follows reviews by OpenAI's GPT-6.2 Astra and Google's Gemini 4 Neon, whose
+findings Claude Fable 5.2 verified. The author accepts full responsibility for the results and any
 errors. The correctness of
 the results rests not on this provenance but on the Lean 4 kernel: anyone can
 rebuild the module and inspect the axiom list above.
