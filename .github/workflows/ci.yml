@@ -22,6 +22,30 @@ jobs:
         with:
           use-mathlib-cache: true
 
+      # No declaration of the package may depend on an axiom other than
+      # propext, Classical.choice and Quot.sound.  A `sorry` would show up
+      # here as the axiom `sorryAx`.
+      - name: Check the axioms
+        run: |
+          cat > "$RUNNER_TEMP/Axioms.lean" <<'EOF'
+          import ThreeGap
+          open Lean Elab Command in
+          run_cmd do
+            let env ← getEnv
+            let allowed : List Name := [``propext, ``Classical.choice, ``Quot.sound]
+            let mut st : CollectAxioms.State := {}
+            let mut n := 0
+            for (c, _) in env.constants.toList do
+              if let some i := env.getModuleIdxFor? c then
+                if (`ThreeGap).isPrefixOf env.header.moduleNames[i.toNat]! then
+                  st := (((CollectAxioms.collect c).run env).run st).2
+                  n := n + 1
+            let bad := st.axioms.toList.filter (fun a => !allowed.contains a)
+            logInfo m!"{n} declarations checked; axioms used: {st.axioms.toList}"
+            unless bad.isEmpty do throwError "non-standard axioms: {bad}"
+          EOF
+          lake env lean "$RUNNER_TEMP/Axioms.lean"
+
   paper:
     name: Build the paper
     runs-on: ubuntu-latest
