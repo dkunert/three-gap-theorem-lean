@@ -20,6 +20,10 @@
 \emergencystretch=5em
 \hbadness=2000   % don't warn about minor underfull \hbox
 \hyphenpenalty=50
+% A page that holds only running text contains no stretchable glue in amsart
+% (\parskip is 0pt there), so it cannot be set flush.  LaTeX's standard value
+% gives each paragraph break a trace of stretch, used only when needed.
+\setlength{\parskip}{0pt plus 1pt}
 
 \theoremstyle{plain}
 \newtheorem{theorem}{Theorem}[section]
@@ -134,8 +138,16 @@ For every $a\in\R$ and every $N\in\N$, the multiset of gaps of the points
 $\{ia \bmod 1 : 0 \le i < N\}$ takes at most three distinct values.
 \end{theorem}
 
-Theorem~\ref{thm:main} is proved in Lean with no \code{sorry}, and a kernel
-check reports that it depends only on the three foundational axioms
+\begin{theorem}[\code{three\_gap\_lengths\_eq}]\label{thm:sum}
+Let $a\in\R$ and $N\in\N$.  If the gap multiset of Theorem~\ref{thm:main}
+takes exactly three distinct values, then they are $\etap$, $\etam$ and
+$\etap+\etam$, where $\etap$ is the smallest positive point and $1-\etam$ the
+largest point (Definition~\ref{def:returns}).  In particular, the largest gap
+length is the sum of the other two.
+\end{theorem}
+
+Both theorems are proved in Lean with no \code{sorry}, and a kernel
+check reports that they depend only on the three foundational axioms
 \code{propext}, \code{Classical.choice}, and \code{Quot.sound} that underlie
 Mathlib itself---nothing specific to this development is assumed.  The complete
 source is a single self-contained module of roughly $1{,}480$ lines.
@@ -208,7 +220,7 @@ repository itself was created two days before ours, so that a comparison of
 repository dates alone would be misleading.}  Every earlier formalization we
 found excludes rational rotation numbers by hypothesis.  We do \emph{not} claim priority for the
 formalization as such: the Mathlib pull request~\cite{SaarShai2026} precedes
-this development by four weeks.  We do \emph{not}
+this development by $25$~days.  We do \emph{not}
 claim a new proof of the theorem itself; elementary proofs valid for
 all~$a$ have long been available, and the rational case has been treated
 explicitly in the literature~\cite{AlessandriBerthe1998}.  We
@@ -253,8 +265,8 @@ The \emph{orbit} is the finite set of distinct points
   \orb(a,N) \;=\; \bigl\{\, \fract{i\,a} \;:\; 0 \le i < N \,\bigr\}
   \;\subseteq\; [0,1),
 \]
-realized in Lean as \code{(Finset.range N).image (fun i => Int.fract (i*a))}.
-Its cardinality is \code{orbitCard a N}, written~$k$ below.  As $\fract{0\cdot
+realized in Lean as \code{(Finset.range N).image (fun i\,:\,$\N$ => Int.fract (i*a))},
+of cardinality \code{orbitCard a N}, written~$k$ below.  As $\fract{0\cdot
 a}=0$, the point $0$ lies in every nonempty orbit.
 \end{definition}
 
@@ -371,7 +383,9 @@ points around the circle.
 For $p\in\orb(a,N)$, the \emph{canonical multiplier} $\code{canMul a N p}$ is the
 least index $\ell<N$ with $\fract{\ell\,a}=p$ (the minimum of the nonempty
 \emph{fibre} $\{\ell<N : \fract{\ell a}=p\}$).  The \emph{return indices} are the
-canonical multipliers of the orbit points $\etap$ and $1-\etam$:
+canonical multipliers of the orbit points $\etap$ and $1-\etam$ (in Lean,
+\code{canMul} also takes the proof of $p\in\orb(a,N)$, and the return indices
+that of $k\ge2$):
 \[
   \mpl = \code{mPlus a N} = \code{canMul a N}\,\etap,
   \qquad
@@ -414,11 +428,12 @@ interval $(\fract{j a},\,\fract{j a}+\etap)$.
 Suppose $z=\fract{w a}$ lies there, and set $d=z-\fract{j a}\in(0,\etap)$.  If
 $w\ge j$, then $\fract{(w-j)a}=d$ is a positive orbit value below~$\etap$,
 contradicting Lemma~\ref{lem:return-min}.  If $w<j$, the complementary index
-$j-w$ realizes a point in the top band $(1-\etap,1)$; but $(j-w)+\mpl<N$ forces
-$\fract{(j-w)a}+\etap\le 1$ (lemma \code{fract\_add\_etaPos\_le\_one}, the
-in-range half of the argument), and the two facts are incompatible.  The
-hypothesis $j+\mpl<N$ is exactly what keeps the shifted indices in range so that
-minimality applies.
+$j-w$ realizes the point $1-d$ in the top band $(1-\etap,1)$.  But
+$(j-w)+\mpl<N$ forces $\fract{(j-w)a}+\etap\le 1$ (lemma
+\code{fract\_add\_etaPos\_le\_one}): otherwise the in-range index $(j-w)+\mpl$
+would realize $\fract{(j-w)a}+\etap-1$, a positive orbit point below~$\etap$.
+The two facts are incompatible.  The hypothesis $j+\mpl<N$ is exactly what
+keeps the shifted indices in range so that minimality applies.
 \end{proof}
 
 The backward mirror \code{noPointBetween\_neg} states, symmetrically, that if
@@ -436,8 +451,8 @@ If $j+\mpl<N$ then $\code{gapAt a N i}=\etap$.
 \begin{proof}[Proof idea]
 By Lemma~\ref{lem:npb} nothing lies in $(v,v+\etap)$, so in particular
 $v+\etap\le v'$; since $v'<1$, this gives $v+\etap<1$ strictly.  (The lemma
-\code{fract\_add\_etaPos\_le\_one} yields only $v+\etap\le 1$, and equality is
-attained in general; the strict bound comes from the successor $v'$.)  By
+\code{fract\_add\_etaPos\_le\_one} yields only $v+\etap\le 1$, and equality can
+occur for rational~$a$; the strict bound comes from the successor $v'$.)  By
 Lemma~\ref{lem:shift} (no wrap) the point $v+\etap=\fract{(j+\mpl)a}$ is then an
 orbit point above $v$, and by \code{no\_orbit\_strictly\_between} nothing lies
 in $(v,v')$; the two facts force $v'=v+\etap$.
@@ -486,11 +501,12 @@ In the corner case, $j<\mmi$.
 \end{lemma}
 
 \begin{proof}[Proof idea]
-Suppose $j\ge\mmi$.  Then $\fract{(j-\mmi)a}=v+\etam$ is an orbit point at the
-in-range index $j-\mmi<N$, lying above $v$.  One checks, using
-Proposition~\ref{prop:caseB} for the point $v+\etam$, that its predecessor is
-exactly $v$, so $v+\etam=v'$ and $\code{canMul a N}\,v'\le j-\mmi$.  Then
-$j'+\mmi\le j<N$, contradicting the corner condition $j'+\mmi\ge N$.
+Suppose $j\ge\mmi$.  As $v<v'\le 1-\etam$, the index $j-\mmi<N$ realizes
+$\fract{v-(1-\etam)}=v+\etam$, an orbit point above~$v$.  Its least
+index~$\ell$ satisfies $\ell+\mmi\le j<N$, so Proposition~\ref{prop:caseB}
+applies to the gap that ends at $v+\etam$: this gap has length~$\etam$, so the
+predecessor of $v+\etam$ is~$v$.  Hence $v+\etam=v'$ and $j'=\ell$, and
+$j'+\mmi\le j<N$ contradicts the corner condition $j'+\mmi\ge N$.
 \end{proof}
 
 Lemma~\ref{lem:hP1} gives the bound we need for the next step: since $j<\mmi$,
@@ -504,8 +520,8 @@ the \emph{lower bound}: no orbit point lies in the open interval $(v,q)$.
 Granting it, the corner proposition follows quickly.  The lower bound gives
 $v'\ge q$, since $v'$ is the least orbit point above $v$; hence
 $q\le v'<1$, so $q<1$.  Only now is $q$ realized without wrap:
-$q=\fract{(j+\mpl-\mmi)a}$, with index $j+\mpl-\mmi<N$ because $j<\mmi$ and
-$\mpl<N$ give $j+\mpl<\mmi+N$.  Thus $q\in\orb(a,N)$, and as $q>v$ with nothing
+$q=\fract{(j+\mpl-\mmi)a}$; the index $j+\mpl-\mmi$ is positive because
+$\mmi<N\le j+\mpl$, and below~$N$ because $j<\mmi$ and $\mpl<N$.  Thus $q\in\orb(a,N)$, and as $q>v$ with nothing
 strictly between $v$ and $v'$ we get the \emph{upper bound} $v'\le q$.  Together,
 $v'=q=v+\etap+\etam$.  (Note the order: the upper bound uses $q<1$, which comes
 from the lower bound---in the Lean proof the no-wrap realization of $q$ is
@@ -531,8 +547,8 @@ $\code{etaPos a M}=\etap$ and $\code{etaNeg a M}=\etam$.
 \begin{proof}[Proof idea]
 No new index $w\in[N,M)$ can produce a point $s=\fract{w a}$ in $(0,\etap)$:
 subtracting each return index in turn puts two \emph{old} orbit points around
-$s$---the index $w-\mmi<\mpl\le N$ realizes $s+\etam$, so minimality gives
-$\etap\le s+\etam$, and the index $w-\mpl<\mmi\le N$ realizes $1-(\etap-s)$,
+$s$---the index $w-\mmi<\mpl\le N$ realizes $s+\etam$ (which is below~$1$, as
+$s<\etap\le1-\etam$), so minimality gives $\etap\le s+\etam$, and the index $w-\mpl<\mmi\le N$ realizes $1-(\etap-s)$,
 which as an old orbit point is at most $1-\etam$, so $\etam\le\etap-s$.
 Together these squeeze $s+\etam=\etap$
 exactly; but then $w-\mmi$ realizes $\etap$, so by canonicity $\mpl\le w-\mmi$,
@@ -543,10 +559,11 @@ maximum are the same in $\orb(a,M)$ as in $\orb(a,N)$.
 \end{proof}
 
 Because $j+\mpl<M$, the forward ``no point between'' lemma now \emph{does} apply
-at $v$ inside $\orb(a,M)$, giving L1.  For L3 the same in-range realization
-$v+\etap=\fract{(j+\mpl)a}$ in $\orb(a,M)$ is used directly: an orbit point in
-$(v+\etap,\,q)$ would, via the difference of its index and $j+\mpl$, place a
-point of $\orb(a,M)$ in the top band $(1-\etam,1)$, contradicting return
+at $v$ inside $\orb(a,M)$, giving L1.  For L3, an orbit point
+$z=\fract{w a}$ in $(v+\etap,\,q)$ gives $v+\etap<1$, so
+$v+\etap=\fract{(j+\mpl)a}$ is realized in range in $\orb(a,M)$; as
+$w<N\le j+\mpl$, the index $j+\mpl-w$ would then place the
+point $1-(z-v-\etap)$ of $\orb(a,M)$ in the top band $(1-\etam,1)$, contradicting return
 minimality there (the returns of $\orb(a,M)$ coincide with $\etap,\etam$ by
 Lemma~\ref{lem:returns-preserved}).  Both conclusions are stated for the
 original orbit since $\orb(a,N)\subseteq\orb(a,M)$.
@@ -568,13 +585,14 @@ In the corner case, $v+\etap\notin\orb(a,N)$.
 \end{theorem}
 
 \begin{proof}
-Suppose $v+\etap=\fract{w\,a}$ with $w<N$.  Recall
-$v+\etap=\fract{(j+\mpl)a}$, with $j+\mpl\ge N$ by the corner condition.
+Suppose $v+\etap=\fract{w\,a}$ with $w<N$.  Then $v+\etap<1$, so
+$v+\etap=\fract{(j+\mpl)a}$ by Lemma~\ref{lem:shift}, with $j+\mpl\ge N$ by the
+corner condition.
 
 \emph{Case $w\ge j$.}  Then $\fract{(w-j)a}=\fract{w a}-\fract{j a}=\etap$ is an
 orbit point realizing $\etap$ at index $w-j<N$, so by minimality of $\mpl$ we
-have $\mpl\le w-j$, i.e.\ $w\ge j+\mpl\ge N$---contradicting $w<N$.  (This is
-exactly where the corner condition $j+\mpl\ge N$ is used.)
+have $\mpl\le w-j$, i.e.\ $w\ge j+\mpl\ge N$---contradicting $w<N$.  (Within
+this proof, the corner condition $j+\mpl\ge N$ is used only here.)
 
 \emph{Case $w<j$.}  Now $\fract{w a}=v+\etap=\fract{(j+\mpl)a}$ with
 $w\ne j+\mpl$, so the difference~$d$ of the two indices, multiplied by~$a$, has
@@ -635,12 +653,12 @@ $\mpl<N$, so case~A fires.)  Adding the wrap-around gap, which equals $\etam$,
   \mathrm{gaps}(a,N).\code{toFinset}\ \subseteq\ \{\etap,\,\etam,\,\etap+\etam\},
 \]
 and Lemma~\ref{lem:reduction} yields Theorem~\ref{thm:main}.  The classical
-\emph{sum relation} is the immediate complement: since the only three candidate
-lengths are $\etap$, $\etam$, and their sum, whenever exactly three lengths occur
-they must be precisely these, and the largest, $\etap+\etam$, is the sum of the
-other two.  This is also formalized (\code{three\_gap\_lengths\_eq}): if
-$\mathrm{gaps}(a,N).\code{toFinset}$ has three elements then it equals
-$\{\etap,\etam,\etap+\etam\}$, by the containment above and a cardinality count.
+\emph{sum relation}, Theorem~\ref{thm:sum}, is the immediate complement.  If
+$\mathrm{gaps}(a,N).\code{toFinset}$ has three elements, the orbit is
+nondegenerate, since a degenerate orbit has a single gap; so the containment
+above holds, and a three-element subset of $\{\etap,\etam,\etap+\etam\}$ is the
+whole set.  As $\etap$ and $\etam$ are positive, the largest of the three
+lengths, $\etap+\etam$, is the sum of the other two.
 
 \subsection{A worked example}\label{subsec:example}
 
@@ -717,7 +735,7 @@ with the mathematics above, and what a reader must trust.
 
 \subsection{Architecture}
 
-The module follows the order of Sections~\ref{sec:setup}--\ref{sec:corner}.  A
+The module largely follows the order of Sections~\ref{sec:setup}--\ref{sec:corner}.  A
 first block builds the orbit, the sorted enumeration, the gap multiset and
 \code{gaps\_sum\_eq\_one}, and the distinct-count reduction
 \code{three\_gap\_card\_le\_three\_of\_subset}.  A second block introduces the
@@ -726,13 +744,13 @@ recovers the index structure (\code{mulFiber}, \code{canMul}, $\mpl$) and
 proves the fractional-part shift identities.  Cases A and B occupy the forward
 and backward ``index-bridge'' blocks, in which $\mmi$ is also set up; they end
 in \code{gap\_eq\_etaPos} and \code{gap\_eq\_etaNeg}.  The final block is the
-corner: the discriminant
-\code{corner\_canMul\_lt\_mMinus}, the $M$-circle infrastructure
+corner: the $M$-circle infrastructure
 (\code{orbit\_mono}, \code{etaPos\_eq\_extend}, \code{etaNeg\_eq\_extend}), the
+discriminant \code{corner\_canMul\_lt\_mMinus}, the
 empty-gap lemmas \code{corner\_noPoint\_lo} and \code{corner\_noPoint\_hi}, the
 splitting-point argument inside \code{corner\_gap}, and finally
-\code{neighbour\_gap\_in\_returns}, \code{gaps\_subset\_returns}, and
-\code{three\_gap\_card\_le\_three}.
+\code{neighbour\_gap\_in\_returns}, \code{gaps\_subset\_returns},
+\code{three\_gap\_card\_le\_three} and \code{three\_gap\_lengths\_eq}.
 
 \subsection{Design decisions}
 
@@ -785,7 +803,7 @@ L1, L3 (Lem.~\ref{lem:L1L3})        & \code{corner\_noPoint\_lo}, \code{corner\_
 Corner gap; L2 (Prop.~\ref{prop:corner}, Thm.~\ref{thm:L2}) & \code{corner\_gap} & 1272\\
 Classification                      & \code{neighbour\_gap\_in\_returns}        & 1428\\
 Main theorem (Thm.~\ref{thm:main})  & \code{three\_gap\_card\_le\_three}        & 1461\\
-Sum relation (\S\ref{subsec:assemble} text) & \code{three\_gap\_lengths\_eq}    & 1475\\
+Sum relation (Thm.~\ref{thm:sum})    & \code{three\_gap\_lengths\_eq}           & 1475\\
 \hline
 \end{tabular}
 \caption{Correspondence between the paper and \code{ThreeGap.lean}.}
@@ -794,7 +812,7 @@ Sum relation (\S\ref{subsec:assemble} text) & \code{three\_gap\_lengths\_eq}    
 
 \subsection{Scope of trust}
 
-What must one trust to accept Theorem~\ref{thm:main}?  Running
+What must one trust to accept Theorems~\ref{thm:main} and~\ref{thm:sum}?  Running
 \code{\#print axioms ThreeGap.three\_gap\_card\_le\_three} reports
 \[
   \code{[propext, Classical.choice, Quot.sound]} ,
@@ -884,10 +902,7 @@ contribution-policy rather than mathematical grounds, the hypothesis is
 structural rather than incidental: the gap function itself carries it, so
 that the uniform statement cannot be phrased there at all.  In the
 second~\cite{LeanGenius2026} the gap definitions are hypothesis-free, but all
-three main theorems still assume that~$a$ is irrational; according to
-the file, the proof-search tool it credits reports a clean build in its
-sandbox, under Lean~4.28.0, while the build under the repository's pinned
-Lean~4.26.0 is recorded as still pending.  The second
+three main theorems still assume that~$a$ is irrational.  The second
 development also proves a counterpart of the sum relation: its
 \code{three\_gap\_additive} shows, for irrational~$a$, that whenever exactly
 three gap lengths occur, one of them is the sum of the other two; the first
@@ -1014,8 +1029,8 @@ preprint, arXiv:\href{https://arxiv.org/abs/2308.11999}{2308.11999}, 2023.
 Dirk Kunert,
 ``Period Length Formulas for Rational Cut-and-Project Strip Projections:
 Multiset and Set Cases,'' with Lean~4 formalization,
-\emph{Repository cut-and-project}, version \texttt{v1.15}, 2026.\newline
-Available at: \url{https://github.com/dkunert/cut-and-project/tree/v1.15}.
+\emph{Repository cut-and-project}, version \texttt{v1.16}, 2026.\newline
+Available at: \url{https://github.com/dkunert/cut-and-project/tree/v1.16}.
 
 \bibitem{KunertMathlib2026}
 Dirk Kunert,
@@ -1030,12 +1045,12 @@ Available at:
 Dirk Kunert,
 ``A Lean~4 Formalization of the Three-Gap (Steinhaus) Theorem, Uniform in the
 Rotation Number,''
-\emph{Repository three-gap-theorem-lean}, version \texttt{v1.10}, 2026.\newline
+\emph{Repository three-gap-theorem-lean}, version \texttt{v1.11}, 2026.\newline
 Available at:
-\url{https://github.com/dkunert/three-gap-theorem-lean/tree/v1.10}.
+\url{https://github.com/dkunert/three-gap-theorem-lean/tree/v1.11}.
 
 \bibitem{LeanGenius2026}
-Robert Walters and contributors,
+Robb Walters and contributors,
 ``\code{Erdos998ThreeGapOQ04.lean},'' in
 \emph{Repository lean-genius}, June~2026.\newline
 Available at: \url{https://github.com/rjwalters/lean-genius} (file state of
@@ -1129,7 +1144,7 @@ E\"{o}tv\"{o}s Nominatae, Sectio Mathematica}, vol.~1, pp.~107--111, 1958.
 \bibitem{Swierczkowski1959}
 Stanis{\l}aw \'{S}wierczkowski,
 ``On successive settings of an arc on the circumference of a circle,''
-\emph{Fundamenta Mathematicae}, vol.~46, pp.~187--189, 1959.
+\emph{Fundamenta Mathematicae}, vol.~46, pp.~187--189, 1958.
 \textsc{doi}: \href{https://doi.org/10.4064/fm-46-2-187-189}%
 {10.4064/fm-46-2-187-189}.
 
