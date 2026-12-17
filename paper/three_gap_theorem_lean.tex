@@ -64,7 +64,7 @@
 Lean~4 formalization, machine-checked proof, interactive theorem proving,
 Mathlib, first-return map, fractional parts, gap sequences, rotation}
 
-\date{December 11, 2026}
+\date{December 17, 2026}
 
 \begin{document}
 
@@ -181,7 +181,7 @@ which follows van Ravenstein, gives the proof for irrational~$\alpha$.  In the
 archived source of her Coq development~\cite{MayeroCoq1998}, the section
 containing the main theorem opens with the hypothesis $\alpha p \ne n$ for
 all integers $n,p$, whose name occurs seventy-six times in the development;
-as written, it is stronger than irrationality, because it also
+as written, it cannot be satisfied, because it also
 quantifies over $p=n=0$ (Section~\ref{sec:related}).  In the
 Lean~4 pull request proposed to Mathlib but closed
 unmerged~\cite{SaarShai2026} the irrationality hypothesis sits already in the
@@ -883,27 +883,32 @@ $N\ge2$.  In the archived source of the development~\cite{MayeroCoq1998}, the
 section containing the main theorem \code{three\_gap} assumes
 $\alpha p \ne n$ for all integers $n,p$, and $N\ge2$ for all natural
 numbers~$N$.  Both hypotheses are passed to the three lemmas from which the
-theorem is concluded, and the name of the first occurs seventy-six times, its four
-declarations included, in four of the seven Coq source files.  As written, they are
-stronger than the hypotheses
-named in the article: the first also quantifies over $p=n=0$, the second over
-every natural number.  This describes the archived source as it stands; we
-draw no conclusion about other versions of the development.  Mayero is candid
-about the restriction to irrational~$\alpha$, omitting the rational case
-because ``most of the intermediate results are false for $\alpha$ rational.''  In
+theorem is concluded.  As written, neither can be satisfied: the first fails
+for $p=n=0$, the second for $N=0$.  The archived theorem therefore holds
+vacuously; the hypotheses named in the article, $\alpha$ irrational and
+$N\ge2$, do not have this defect.  This describes the archived source as it
+stands; we draw no conclusion about other versions of the development or about
+the proof in the article.  Mayero is candid
+about the restriction to irrational~$\alpha$.  She omits the rational case
+because ``most of the intermediate results are false for $\alpha$ rational''
+and because the theorem is ``trivially true for $\alpha$ rational'': for
+$\alpha=p/q$ there may be ``one or two lengths of gap,'' depending on whether
+$N<q$ or $N=q$.  For $N<q$, however, there can be three, as for $a=\tfrac37$,
+$N=4$ in Figure~\ref{fig:example}.  In
 her closing discussion of a possible intuitionistic proof she remarks that
 ``in our proof it should be supposed that $\alpha$
 is rational or not and we do not see, so far how to avoid this distinction.''
-The rational case is not degenerate: for $N<q$ the rotation by a reduced
-fraction~$p/q$ can have three distinct gap lengths, as for $a=\tfrac37$, $N=4$
-in Figure~\ref{fig:example}.  In 2026 two independent Lean~4 developments of the
+In 2026 two independent Lean~4 developments of the
 irrational case appeared.  In the first, proposed to Mathlib as pull
 request \#40037~\cite{SaarShai2026} and closed unmerged on
-contribution-policy rather than mathematical grounds, the hypothesis is
-structural rather than incidental: the gap function itself carries it, so
-that the uniform statement cannot be phrased there at all.  In the
+contribution-policy rather than mathematical grounds, the gap function itself
+carries the hypothesis, so that the uniform statement cannot be phrased there
+at all.  In the
 second~\cite{LeanGenius2026} the gap definitions are hypothesis-free, but all
-three main theorems still assume that~$a$ is irrational.  The second
+three main theorems still assume that~$a$ is irrational.  The file header
+reports a clean build under Lean~4.28.0 and calls the check under the
+repository's own toolchain pending; the repository lists the result as
+verified.  We have not rebuilt it.  The second
 development also proves a counterpart of the sum relation: its
 \code{three\_gap\_additive} shows, for irrational~$a$, that whenever exactly
 three gap lengths occur, one of them is the sum of the other two; the first
@@ -916,10 +921,7 @@ lemmas concern the Banach--Steinhaus theorem and the measure-theoretic
 Steinhaus theorem, not this one---and the Archive of Formal Proofs contains
 no Isabelle formalization; searches of Metamath, HOL~Light, HOL4, Mizar, the
 Coq/Rocq contribution archive and the Lean Zulip archive turned up nothing
-further.  We therefore know of no earlier machine-checked statement of the
-theorem for an arbitrary real rotation number.  Its place in the landscape is
-narrow and concrete: a machine-checked rendering of the first-return proof,
-made uniform.
+further.  We thus know of no earlier uniform formalization.
 
 \emph{A later formalization.}  After the present development was released, the
 theorem was added to the Tau~Ceti library~\cite{TauCeti2026}, a Lean~4 library
@@ -1031,8 +1033,8 @@ preprint, arXiv:\href{https://arxiv.org/abs/2308.11999}{2308.11999}, 2023.
 Dirk Kunert,
 ``Period Length Formulas for Rational Cut-and-Project Strip Projections:
 Multiset and Set Cases,'' with Lean~4 formalization,
-\emph{Repository cut-and-project}, version \texttt{v1.17}, 2026.\newline
-Available at: \url{https://github.com/dkunert/cut-and-project/tree/v1.17}.
+\emph{Repository cut-and-project}, version \texttt{v1.18}, 2026.\newline
+Available at: \url{https://github.com/dkunert/cut-and-project/tree/v1.18}.
 
 \bibitem{KunertMathlib2026}
 Dirk Kunert,
@@ -1047,9 +1049,9 @@ Available at:
 Dirk Kunert,
 ``A Lean~4 Formalization of the Three-Gap (Steinhaus) Theorem, Uniform in the
 Rotation Number,''
-\emph{Repository three-gap-theorem-lean}, version \texttt{v1.12}, 2026.\newline
+\emph{Repository three-gap-theorem-lean}, version \texttt{v1.13}, 2026.\newline
 Available at:
-\url{https://github.com/dkunert/three-gap-theorem-lean/tree/v1.12}.
+\url{https://github.com/dkunert/three-gap-theorem-lean/tree/v1.13}.
 
 \bibitem{LeanGenius2026}
 Robb Walters and contributors,
